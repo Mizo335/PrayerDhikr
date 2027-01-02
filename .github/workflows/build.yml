@@ -10,9 +10,20 @@ jobs:
       - name: Download sounds
         run: |
           mkdir -p app/src/main/res/raw
-          curl -L -o app/src/main/res/raw/adhan.mp3 https://cdn.aladhan.com/audio/adhans/a9.mp3
-          curl -L -o app/src/main/res/raw/adhan_fajr.mp3 https://www.islamcan.com/audio/adhan/azan2.mp3
-          curl -L -A "Mozilla/5.0" -o app/src/main/res/raw/salli.mp3 "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q=%D8%B5%D9%84%D9%8A%20%D8%B9%D9%84%D9%89%20%D9%85%D8%AD%D9%85%D8%AF"
+          curl -fL --retry 3 -o app/src/main/res/raw/adhan.mp3 https://www.islamcan.com/audio/adhan/azan4.mp3
+          curl -fL --retry 3 -o app/src/main/res/raw/adhan_fajr.mp3 https://www.islamcan.com/audio/adhan/azan2.mp3
+          pip install edge-tts
+          edge-tts --voice ar-EG-ShakirNeural --text "صلي على محمد" --write-media app/src/main/res/raw/salli.mp3
+          edge-tts --voice ar-EG-ShakirNeural --text "اقتربت صلاة الفجر" --write-media app/src/main/res/raw/pre_fajr.mp3
+          edge-tts --voice ar-EG-ShakirNeural --text "اقتربت صلاة الظهر" --write-media app/src/main/res/raw/pre_dhuhr.mp3
+          edge-tts --voice ar-EG-ShakirNeural --text "اقتربت صلاة العصر" --write-media app/src/main/res/raw/pre_asr.mp3
+          edge-tts --voice ar-EG-ShakirNeural --text "اقتربت صلاة المغرب" --write-media app/src/main/res/raw/pre_maghrib.mp3
+          edge-tts --voice ar-EG-ShakirNeural --text "اقتربت صلاة العشاء" --write-media app/src/main/res/raw/pre_isha.mp3
+          ls -lh app/src/main/res/raw
+          file app/src/main/res/raw/*.mp3
+          test $(stat -c%s app/src/main/res/raw/adhan.mp3) -gt 100000
+          test $(stat -c%s app/src/main/res/raw/adhan_fajr.mp3) -gt 100000
+          test $(stat -c%s app/src/main/res/raw/salli.mp3) -gt 5000
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
